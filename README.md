@@ -1,10 +1,10 @@
 # Odoo learning environment
 
-Odoo Community 20, PostgreSQL, Nginx and a sample custom add-on. The sample adds a field to contacts, visible in developer tools. CRM, Sales, Purchase, Inventory and Invoicing are installed by a separate command. This does not include Enterprise modules.
+Odoo Community 20, PostgreSQL and a sample custom add-on. The sample adds a field to contacts, visible in developer tools. CRM, Sales, Purchase, Inventory and Invoicing are installed by a separate command. This does not include Enterprise modules.
 
 ## Local setup
 
-The local .env contains the database credential. Keep it private and back up securely. For a new checkout copy .env.example to .env and replace the password with a long random value.
+The local .env contains the database credential. Keep it private and back up securely. For a new checkout copy .env.example to .env and replace both passwords with different long random alphanumeric values.
 
 Run these commands from this directory:
 
@@ -25,19 +25,17 @@ Stopping containers preserves the database and filestore in Docker volumes. Do n
 
 ## VPS and Cloudflare Tunnel
 
-Clone the repository on the VPS. Create a fresh .env from .env.example and set a unique database password and TUNNEL_NETWORK to the existing connector's Docker network name. Ensure that network exists and the existing cloudflared container is attached. Use a separate database password on the VPS.
+Clone the repository on the VPS. Create a fresh .env from .env.example and set a unique database password.
 
-Initialize with `./scripts/init.sh clean` and run `./scripts/install-apps.sh`. Then start the optional tunnel proxy:
+Initialize with `./scripts/init.sh clean` and run `./scripts/install-apps.sh`. Docker Compose creates the `odoo-learning-tunnel` network. Attach the existing cloudflared container to that network on the VPS, substituting its actual container name:
 
 ```sh
-docker compose --profile tunnel up -d
+docker network connect odoo-learning-tunnel CLOUDFLARED_CONTAINER
 ```
 
-Configure a Cloudflare published application hostname to use the HTTP origin `http://odoo-learning:80`. The alias is visible to cloudflared only when both share the specified Docker network. Configure Cloudflare Access to restrict the hostname to your identity, and enable WebSockets. Apply this policy before publishing the route. Choose your actual hostname and confirm Cloudflare DNS and tunnel routing in your account. The public URL needs HTTPS. Odoo's database manager is blocked by Nginx.
+Configure the published application `oddo.veridatapro.com` with origin `http://odoo-learning:8069`. Odoo is directly accessible to the connector on that network, and PostgreSQL stays on the separate internal network. If the connector is recreated, reconnect it to this network or add the network to its own Compose configuration. Odoo's host port binds to loopback.
 
-For later VPS operations use the tunnel profile when starting or stopping the complete stack, for example `docker compose --profile tunnel down`. The local proxy remains bound to VPS loopback. The tunnel profile starts a second proxy on the shared network and does not publish a host port.
-
-This configuration uses Odoo's threaded server, which handles WebSockets on port 8069. For a heavier deployment, use workers and configure a proxy route to Odoo's gevent port. Secure the VPS and arrange separate monitoring and offsite backups before storing valuable data.
+Odoo disables database listing and database management operations with `list_db = False`. The manager page itself remains reachable. A separate master password protects the password change endpoint. Use Cloudflare Access to restrict the hostname to your identity, and enable WebSockets. The configuration uses Odoo's threaded server, which handles WebSockets on port 8069. Odoo's production multiprocess mode requires a reverse proxy for WebSocket routing. Arrange separate monitoring and offsite backups before storing valuable data.
 
 ## Backups and restore
 
