@@ -46,3 +46,5 @@ To restore, stop Odoo, restore the dump to an empty database called odoo with Po
 ## Add-ons
 
 Place compatible Odoo 20 Community add-ons in addons/. Review third-party module licenses and compatibility before installing them. Restart Odoo and update the apps list in developer mode. Odoo and PostgreSQL images are pinned to a major version or release; review upgrades and backups before changing them.
+
+Odoo Mates add-ons are pinned in the addons/odoomates Git submodule. After cloning or pulling, run git submodule update --init --recursive before restarting Odoo. Install Accounting Community and Dynamic Accounting Reports through Apps.

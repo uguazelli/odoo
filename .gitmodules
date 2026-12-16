@@ -1,0 +1,4 @@
+[submodule "addons/odoomates"]
+	path = addons/odoomates
+	url = https://github.com/odoomates/odooapps.git
+	branch = 20.0
