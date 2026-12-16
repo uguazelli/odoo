@@ -4,7 +4,7 @@ Odoo Community 20, PostgreSQL, Nginx and a sample custom add-on. The sample adds
 
 ## Local setup
 
-Docker Compose v2.24.4 or later is needed for the VPS override. The local .env contains the database credential. Keep it private and back up securely. For a new checkout copy .env.example to .env and replace the password with a long random value.
+The local .env contains the database credential. Keep it private and back up securely. For a new checkout copy .env.example to .env and replace the password with a long random value.
 
 Run these commands from this directory:
 
@@ -27,15 +27,15 @@ Stopping containers preserves the database and filestore in Docker volumes. Do n
 
 Clone the repository on the VPS. Create a fresh .env from .env.example and set a unique database password and TUNNEL_NETWORK to the existing connector's Docker network name. Ensure that network exists and the existing cloudflared container is attached. Use a separate database password on the VPS.
 
-Initialize with `./scripts/init.sh clean` and run `./scripts/install-apps.sh`. Then switch to the tunnel configuration:
+Initialize with `./scripts/init.sh clean` and run `./scripts/install-apps.sh`. Then start the optional tunnel proxy:
 
 ```sh
-docker compose -f compose.yaml -f compose.vps.yaml up -d
+docker compose --profile tunnel up -d
 ```
 
 Configure a Cloudflare published application hostname to use the HTTP origin `http://odoo-learning:80`. The alias is visible to cloudflared only when both share the specified Docker network. Configure Cloudflare Access to restrict the hostname to your identity, and enable WebSockets. Apply this policy before publishing the route. Choose your actual hostname and confirm Cloudflare DNS and tunnel routing in your account. The public URL needs HTTPS. Odoo's database manager is blocked by Nginx.
 
-For later VPS operations include both Compose files, for example `docker compose -f compose.yaml -f compose.vps.yaml logs -f`. The initial commands temporarily bind the proxy to VPS loopback only.
+For later VPS operations use the tunnel profile when starting or stopping the complete stack, for example `docker compose --profile tunnel down`. The local proxy remains bound to VPS loopback. The tunnel profile starts a second proxy on the shared network and does not publish a host port.
 
 This configuration uses Odoo's threaded server, which handles WebSockets on port 8069. For a heavier deployment, use workers and configure a proxy route to Odoo's gevent port. Secure the VPS and arrange separate monitoring and offsite backups before storing valuable data.
 

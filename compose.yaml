@@ -49,8 +49,23 @@ services:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     networks: [internal]
 
+  tunnel-proxy:
+    profiles: [tunnel]
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [odoo]
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      internal:
+      tunnel:
+        aliases: [odoo-learning]
+
 networks:
   internal:
+  tunnel:
+    external: true
+    name: ${TUNNEL_NETWORK:-cloudflare-tunnel}
 volumes:
   postgres_data:
   odoo_data:
